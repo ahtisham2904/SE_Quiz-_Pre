@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 15 — Software Process Improvement</title>
+<style>
+/* ===== Shared study-guide styles ===== */
+:root{
+  --bg:#f5f6fa;
+  --paper:#ffffff;
+  --ink:#1d2230;
+  --muted:#5b6172;
+  --line:#e6e8ef;
+  --indigo:#4338ca;
+  --indigo-soft:#eef0ff;
+  --amber:#e08a00;
+  --amber-soft:#fff6e6;
+  --green:#0f8a55;
+  --green-soft:#e7f6ee;
+  --red:#c43d3d;
+  --red-soft:#fdecec;
+  --teal:#0d7d8c;
+  --teal-soft:#e4f4f6;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(20,25,45,.06),0 8px 24px rgba(20,25,45,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.65;
+  font-size:17px;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;}
+
+/* top bar */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(245,246,250,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:56px;}
+.topbar a.home{color:var(--indigo);text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;}
+.topbar a.home:hover{text-decoration:underline;}
+.topbar .crumb{color:var(--muted);font-size:14px;}
+
+/* hero */
+.hero{padding:48px 0 28px;}
+.eyebrow{
+  display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--indigo);
+  background:var(--indigo-soft);padding:6px 12px;border-radius:999px;margin-bottom:16px;
+}
+.hero h1{
+  font-family:Georgia,"Iowan Old Style",serif;
+  font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 10px;font-weight:700;letter-spacing:-.01em;
+}
+.hero p.lead{font-size:18px;color:var(--muted);margin:0;max-width:60ch;}
+
+/* sections */
+section{margin:34px 0;}
+h2.sec{
+  font-family:Georgia,"Iowan Old Style",serif;
+  font-size:26px;margin:0 0 6px;display:flex;align-items:center;gap:12px;
+}
+h2.sec .num{
+  flex:none;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;
+  font-family:-apple-system,sans-serif;font-size:15px;font-weight:700;
+  display:grid;place-items:center;
+}
+h3{font-size:19px;margin:24px 0 8px;}
+p{margin:10px 0;}
+ul,ol{margin:10px 0;padding-left:22px;}
+li{margin:6px 0;}
+.term{color:var(--indigo);font-weight:700;}
+code{background:#f0f1f6;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em;}
+
+/* card */
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;box-shadow:var(--shadow);margin:16px 0;
+}
+
+/* callouts */
+.callout{border-radius:14px;padding:16px 18px;margin:16px 0;border:1px solid;}
+.callout .tag{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px;}
+.simple{background:var(--green-soft);border-color:#bfe6d2;}
+.simple .tag{color:var(--green);}
+.tip{background:var(--amber-soft);border-color:#f3dca6;}
+.tip .tag{color:var(--amber);}
+.example{background:var(--indigo-soft);border-color:#cdd2ff;}
+.example .tag{color:var(--indigo);}
+.warn{background:var(--red-soft);border-color:#f4c6c6;}
+.warn .tag{color:var(--red);}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:15.5px;overflow:hidden;border-radius:12px;border:1px solid var(--line);}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+.tbl th{background:var(--ink);color:#fff;font-weight:600;font-size:14px;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:nth-child(even) td{background:#fafbfd;}
+.tbl td.pass{color:var(--green);font-weight:700;}
+.tbl td.fail{color:var(--red);font-weight:700;}
+
+/* two columns compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+.compare .col{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);}
+.compare .col h4{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px;}
+.compare .col.a h4{color:var(--indigo);}
+.compare .col.b h4{color:var(--teal);}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.dot.i{background:var(--indigo);} .dot.t{background:var(--teal);}
+
+/* key terms grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0;}
+.kt{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
+.kt b{display:block;color:var(--indigo);margin-bottom:4px;}
+
+/* UML class box */
+.umlbox{display:inline-block;border:2px solid var(--ink);border-radius:6px;background:#fff;min-width:180px;font-family:-apple-system,sans-serif;margin:8px;vertical-align:top;}
+.umlbox .name{font-weight:700;text-align:center;padding:8px 14px;border-bottom:2px solid var(--ink);background:var(--indigo-soft);}
+.umlbox .attrs,.umlbox .ops{padding:8px 14px;font-size:14.5px;}
+.umlbox .attrs{border-bottom:2px solid var(--ink);}
+.umlbox .attrs div,.umlbox .ops div{margin:2px 0;}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0;}
+.steps li{position:relative;padding:14px 16px 14px 56px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:10px 0;box-shadow:var(--shadow);}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:8px;background:var(--indigo);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px;}
+
+/* figure caption */
+figure{margin:16px 0;text-align:center;}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px;}
+svg{max-width:100%;height:auto;}
+
+/* footer nav */
+.pager{display:flex;justify-content:space-between;gap:12px;margin:40px 0 60px;}
+.pager a{flex:1;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);transition:.15s;}
+.pager a:hover{border-color:var(--indigo);transform:translateY(-2px);}
+.pager a small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;}
+.pager a b{font-size:16px;}
+.pager a.next{text-align:right;}
+.pager a.disabled{opacity:.4;pointer-events:none;}
+
+footer.foot{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px;text-align:center;}
+
+@media(max-width:640px){
+  body{font-size:16px;}
+  .compare{grid-template-columns:1fr;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <a class="home" href="index.html">← All weeks</a>
+  <span class="crumb">Week 15 · Process Improvement</span>
+</div></div>
+
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">Week 15 · Software Engineering</span>
+  <h1>Software Process Improvement</h1>
+  <p class="lead">If you improve the <em>way</em> you build software, the software itself gets better. This week is about doing that systematically — plus CMMI and ISO 9000.</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2 class="sec"><span class="num">1</span>What is SPI?</h2>
+  <p><span class="term">Software Process Improvement (SPI)</span> is the systematic approach of <strong>analysing, measuring and improving</strong> your software development processes to increase quality, productivity and customer satisfaction.</p>
+  <div class="callout simple"><span class="tag">In simple words</span>
+  Don't just fix individual bugs — fix the <strong>process</strong> that keeps producing them. Better process → better product, every time.</div>
+
+  <h3>Why SPI matters</h3>
+  <div class="grid">
+    <div class="kt"><b>Better quality</b>Higher software quality overall.</div>
+    <div class="kt"><b>Fewer defects</b>Less rework needed.</div>
+    <div class="kt"><b>More productivity</b>Get more done with the same resources.</div>
+    <div class="kt"><b>Happier customers</b>Improved satisfaction.</div>
+    <div class="kt"><b>Predictable projects</b>Fewer nasty surprises.</div>
+  </div>
+  <p>A <span class="term">system development process</span> is the set of activities, methods, practices and tools used to develop and maintain information systems.</p>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2 class="sec"><span class="num">2</span>The Process Improvement Cycle</h2>
+  <p>SPI is a loop you keep repeating:</p>
+  <ol class="steps">
+    <li><strong>Assess</strong> the current process</li>
+    <li><strong>Identify</strong> weaknesses</li>
+    <li><strong>Plan</strong> improvements</li>
+    <li><strong>Implement</strong> the changes</li>
+    <li><strong>Measure</strong> the results</li>
+    <li><strong>Repeat</strong> continuously</li>
+  </ol>
+  <p>Common <strong>SPI frameworks</strong> that guide this: <span class="term">CMMI</span>, <span class="term">ISO 9000</span>, <span class="term">ISO/IEC 15504 (SPICE)</span>, and <span class="term">People CMM</span>.</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2 class="sec"><span class="num">3</span>Maturity Models</h2>
+  <p>A <span class="term">maturity model</span> is applied inside an SPI framework. It gives an overall indication of the <strong>"process maturity"</strong> of an organisation — how well people understand and apply the process, and the general state of engineering practice.</p>
+
+  <h3>The four levels of <em>immaturity</em></h3>
+  <p>Before maturity, organisations can be stuck in these bad states:</p>
+  <table class="tbl">
+    <tr><th>Level</th><th>Name</th><th>Meaning</th></tr>
+    <tr><td>0</td><td>Negligence</td><td>Failure to allow processes at all</td></tr>
+    <tr><td>1</td><td>Obstruction</td><td>Counterproductive processes are forced</td></tr>
+    <tr><td>2</td><td>Contempt</td><td>Disregard for good software engineering</td></tr>
+    <tr><td>3</td><td>Uncertainty</td><td>Total neglect of the organisation's own charter</td></tr>
+  </table>
+  <p>These behaviours <strong>prevent</strong> process improvement.</p>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2 class="sec"><span class="num">4</span>Is SPI for everyone?</h2>
+  <p>The answer is a <strong>qualified "yes."</strong> Even small companies can do SPI successfully — though they tend to be more informal and self-organising.</p>
+  <div class="callout tip"><span class="tag">The catch</span>
+  Organisations don't invest in SPI just because it "sounds good." The people proposing it (the <strong>proponents</strong>) must prove <strong>financial leverage</strong> — real business value.</div>
+  <p>Ways to justify the investment:</p>
+  <div class="grid">
+    <div class="kt"><b>Lower costs</b>Reduced development costs.</div>
+    <div class="kt"><b>Fewer defects</b>And therefore less rework.</div>
+    <div class="kt"><b>Faster delivery</b>Quicker project completion.</div>
+    <div class="kt"><b>Higher productivity</b>More output per person.</div>
+    <div class="kt"><b>More revenue</b>Increased customer satisfaction & sales.</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2 class="sec"><span class="num">5</span>The SPI Process — 5 stages</h2>
+
+  <h3>I. Assessment &amp; Gap Analysis</h3>
+  <p>Examine the actions/tasks that lead to a high-quality process, judged on four things:</p>
+  <div class="grid">
+    <div class="kt"><b>Consistency</b>Are key activities applied the same way across all projects/teams?</div>
+    <div class="kt"><b>Sophistication</b>Are actions done with real understanding of best practice?</div>
+    <div class="kt"><b>Acceptance</b>Is the process accepted by both management and technical staff?</div>
+    <div class="kt"><b>Commitment</b>Has management committed the resources needed?</div>
+  </div>
+  <p><strong>Gap analysis:</strong> the difference between what you do now and best practice is the <em>"gap"</em> — and that gap is your opportunity to improve.</p>
+
+  <h3>II. Education &amp; Training</h3>
+  <p>Three types of training:</p>
+  <ul>
+    <li><strong>Generic concepts & methods</strong> — for managers + practitioners; the intellectual tools to apply the process and make rational improvement decisions.</li>
+    <li><strong>Specific technology & tools</strong> — for practitioners; the actual tools adopted locally (e.g. a UML training course if UML was chosen).</li>
+    <li><strong>Business communication & quality topics</strong> — for all stakeholders; the "soft" skills that improve communication and quality focus.</li>
+  </ul>
+
+  <h3>III. Selection &amp; Justification</h3>
+  <p>Choose the process model that best fits your organisation, decide the framework activities, work products and QA checkpoints, and build a work breakdown for each activity. Once chosen, the time and money to install it must be <strong>justified</strong>.</p>
+
+  <h3>IV. Installation / Migration</h3>
+  <p>This is actually <span class="term">Software Process Redesign (SPR)</span> — finding and refining new ways to transform the process. Three models are considered:</p>
+  <div class="grid">
+    <div class="kt"><b>"As-is"</b>The existing process.</div>
+    <div class="kt"><b>"Here-to-there"</b>The transitional process.</div>
+    <div class="kt"><b>"To-be"</b>The target process.</div>
+  </div>
+
+  <h3>V. Evaluation</h3>
+  <p>Assess how much the changes were actually adopted, whether they produced better quality / tangible benefits, and the overall state of the process and culture. Attitudes before and after the changes can be compared.</p>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2 class="sec"><span class="num">6</span>CMMI</h2>
+  <p><span class="term">Capability Maturity Model Integration (CMMI)</span> is a process-improvement framework that helps organisations improve process, product quality, productivity and project performance. It was developed by the <strong>Software Engineering Institute</strong> as the successor to CMM.</p>
+  <p><strong>Objectives:</strong> improve quality · increase productivity · reduce defects · improve schedule predictability · enhance customer satisfaction · support continuous improvement.</p>
+
+  <h3>The 5 CMMI Maturity Levels</h3>
+  <table class="tbl">
+    <tr><th>Level</th><th>Name</th><th>Goal / characteristic</th></tr>
+    <tr><td>1</td><td><b>Initial</b></td><td>Ad-hoc & chaotic. Unpredictable; success depends on individuals; no standard procedures; reactive.</td></tr>
+    <tr><td>2</td><td><b>Managed</b></td><td>Basic project management. Projects are planned, monitored & controlled.</td></tr>
+    <tr><td>3</td><td><b>Defined</b></td><td>Organisation-wide standard processes — documented, standardised, institutionalised.</td></tr>
+    <tr><td>4</td><td><b>Quantitatively Managed</b></td><td>Control processes using statistics & quantitative techniques.</td></tr>
+    <tr><td>5</td><td><b>Optimizing</b></td><td>Continuous improvement — innovation, root-cause analysis, prevention.</td></tr>
+  </table>
+
+  <h3>Process areas by level</h3>
+  <div class="grid">
+    <div class="kt"><b>Level 2 — Managed</b>Requirements, planning, tracking, subcontractors, QA, configuration management.</div>
+    <div class="kt"><b>Level 3 — Defined</b>Process focus & definition, training, integrated management, engineering, coordination, peer reviews.</div>
+    <div class="kt"><b>Level 4 — Quantitative</b>Quantitative process management, software quality management.</div>
+    <div class="kt"><b>Level 5 — Optimizing</b>Innovative tech (DevOps, AI-assisted testing) + root-cause analysis & preventive action.</div>
+  </div>
+
+  <h3>CMMI explained with a university analogy 🎓</h3>
+  <table class="tbl">
+    <tr><th>CMMI Level</th><th>University example</th></tr>
+    <tr><td><b>Initial</b></td><td>Every teacher follows their own rules</td></tr>
+    <tr><td><b>Managed</b></td><td>Departments track attendance and grades</td></tr>
+    <tr><td><b>Defined</b></td><td>University-wide academic procedures</td></tr>
+    <tr><td><b>Quantitatively Managed</b></td><td>Performance metrics are analysed</td></tr>
+    <tr><td><b>Optimizing</b></td><td>Policies improve based on collected data</td></tr>
+  </table>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2 class="sec"><span class="num">7</span>Software Quality Standards &amp; ISO 9000</h2>
+  <p><span class="term">SQA</span> ensures all software engineering processes, methods and work items are monitored and conform to established standards — which may include ISO 9000, CMMI, ISO 15504, or a combination.</p>
+  <p><span class="term">ISO 9000</span> (first published 1987 by the ISO) is a set of international standards laying out the requirements for a <strong>Quality Management System (QMS)</strong>, helping organisations consistently meet customer requirements and keep improving quality.</p>
+
+  <h3>The 7 ISO 9000 Quality Management Principles</h3>
+  <div class="grid">
+    <div class="kt"><b>1. Customer focus</b>Understand current & future customer needs, meet requirements, measure satisfaction, aim to exceed expectations.</div>
+    <div class="kt"><b>2. Leadership</b>Set vision & direction, challenging goals, model values, build trust, empower and recognise employees.</div>
+    <div class="kt"><b>3. Engagement of people</b>Value people's abilities, make them accountable, enable participation, learning and open discussion.</div>
+    <div class="kt"><b>4. Process approach</b>Manage activities as processes, measure capability, link activities, deploy resources effectively.</div>
+    <div class="kt"><b>5. Improvement</b>Continually improve performance, align & measure improvements, celebrate them.</div>
+    <div class="kt"><b>6. Evidence-based decisions</b>Use accurate, reliable data and proper analysis — balanced with experience.</div>
+    <div class="kt"><b>7. Relationship management</b>Manage suppliers/partners well, share resources & plans, collaborate, recognise success.</div>
+  </div>
+</section>
+
+<div class="pager">
+  <a href="week14-sqa-testing.html"><small>Prev · Week 14</small><b>← SQA & Testing</b></a>
+  <a class="next" href="index.html"><small>Finish</small><b>Back to all weeks →</b></a>
+</div>
+
+</div>
+
+<footer class="foot"><div class="wrap">Software Engineering study notes · Week 15</div></footer>
+</body>
+</html>

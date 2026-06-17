@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 14 — SQA & Testing</title>
+<style>
+/* ===== Shared study-guide styles ===== */
+:root{
+  --bg:#f5f6fa;
+  --paper:#ffffff;
+  --ink:#1d2230;
+  --muted:#5b6172;
+  --line:#e6e8ef;
+  --indigo:#4338ca;
+  --indigo-soft:#eef0ff;
+  --amber:#e08a00;
+  --amber-soft:#fff6e6;
+  --green:#0f8a55;
+  --green-soft:#e7f6ee;
+  --red:#c43d3d;
+  --red-soft:#fdecec;
+  --teal:#0d7d8c;
+  --teal-soft:#e4f4f6;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(20,25,45,.06),0 8px 24px rgba(20,25,45,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.65;
+  font-size:17px;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;}
+
+/* top bar */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(245,246,250,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:56px;}
+.topbar a.home{color:var(--indigo);text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;}
+.topbar a.home:hover{text-decoration:underline;}
+.topbar .crumb{color:var(--muted);font-size:14px;}
+
+/* hero */
+.hero{padding:48px 0 28px;}
+.eyebrow{
+  display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--indigo);
+  background:var(--indigo-soft);padding:6px 12px;border-radius:999px;margin-bottom:16px;
+}
+.hero h1{
+  font-family:Georgia,"Iowan Old Style",serif;
+  font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 10px;font-weight:700;letter-spacing:-.01em;
+}
+.hero p.lead{font-size:18px;color:var(--muted);margin:0;max-width:60ch;}
+
+/* sections */
+section{margin:34px 0;}
+h2.sec{
+  font-family:Georgia,"Iowan Old Style",serif;
+  font-size:26px;margin:0 0 6px;display:flex;align-items:center;gap:12px;
+}
+h2.sec .num{
+  flex:none;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;
+  font-family:-apple-system,sans-serif;font-size:15px;font-weight:700;
+  display:grid;place-items:center;
+}
+h3{font-size:19px;margin:24px 0 8px;}
+p{margin:10px 0;}
+ul,ol{margin:10px 0;padding-left:22px;}
+li{margin:6px 0;}
+.term{color:var(--indigo);font-weight:700;}
+code{background:#f0f1f6;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em;}
+
+/* card */
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;box-shadow:var(--shadow);margin:16px 0;
+}
+
+/* callouts */
+.callout{border-radius:14px;padding:16px 18px;margin:16px 0;border:1px solid;}
+.callout .tag{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px;}
+.simple{background:var(--green-soft);border-color:#bfe6d2;}
+.simple .tag{color:var(--green);}
+.tip{background:var(--amber-soft);border-color:#f3dca6;}
+.tip .tag{color:var(--amber);}
+.example{background:var(--indigo-soft);border-color:#cdd2ff;}
+.example .tag{color:var(--indigo);}
+.warn{background:var(--red-soft);border-color:#f4c6c6;}
+.warn .tag{color:var(--red);}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:15.5px;overflow:hidden;border-radius:12px;border:1px solid var(--line);}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+.tbl th{background:var(--ink);color:#fff;font-weight:600;font-size:14px;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:nth-child(even) td{background:#fafbfd;}
+.tbl td.pass{color:var(--green);font-weight:700;}
+.tbl td.fail{color:var(--red);font-weight:700;}
+
+/* two columns compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+.compare .col{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);}
+.compare .col h4{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px;}
+.compare .col.a h4{color:var(--indigo);}
+.compare .col.b h4{color:var(--teal);}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.dot.i{background:var(--indigo);} .dot.t{background:var(--teal);}
+
+/* key terms grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0;}
+.kt{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
+.kt b{display:block;color:var(--indigo);margin-bottom:4px;}
+
+/* UML class box */
+.umlbox{display:inline-block;border:2px solid var(--ink);border-radius:6px;background:#fff;min-width:180px;font-family:-apple-system,sans-serif;margin:8px;vertical-align:top;}
+.umlbox .name{font-weight:700;text-align:center;padding:8px 14px;border-bottom:2px solid var(--ink);background:var(--indigo-soft);}
+.umlbox .attrs,.umlbox .ops{padding:8px 14px;font-size:14.5px;}
+.umlbox .attrs{border-bottom:2px solid var(--ink);}
+.umlbox .attrs div,.umlbox .ops div{margin:2px 0;}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0;}
+.steps li{position:relative;padding:14px 16px 14px 56px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:10px 0;box-shadow:var(--shadow);}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:8px;background:var(--indigo);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px;}
+
+/* figure caption */
+figure{margin:16px 0;text-align:center;}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px;}
+svg{max-width:100%;height:auto;}
+
+/* footer nav */
+.pager{display:flex;justify-content:space-between;gap:12px;margin:40px 0 60px;}
+.pager a{flex:1;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);transition:.15s;}
+.pager a:hover{border-color:var(--indigo);transform:translateY(-2px);}
+.pager a small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;}
+.pager a b{font-size:16px;}
+.pager a.next{text-align:right;}
+.pager a.disabled{opacity:.4;pointer-events:none;}
+
+footer.foot{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px;text-align:center;}
+
+@media(max-width:640px){
+  body{font-size:16px;}
+  .compare{grid-template-columns:1fr;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <a class="home" href="index.html">← All weeks</a>
+  <span class="crumb">Week 14 · SQA & Testing</span>
+</div></div>
+
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">Week 14 · Software Engineering</span>
+  <h1>Software Quality Assurance &amp; Testing</h1>
+  <p class="lead">How we make sure software actually works — preventing defects with good processes (QA) and catching them by running the software (testing).</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2 class="sec"><span class="num">1</span>Error · Fault · Failure · Bug</h2>
+  <p>These four are easy to mix up. Learn them as a chain:</p>
+  <table class="tbl">
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td><b>Error</b></td><td>A <em>human action</em> that produces an incorrect result (the mistake a person makes).</td></tr>
+    <tr><td><b>Fault</b></td><td>The bad <em>state of the software</em> caused by an error.</td></tr>
+    <tr><td><b>Failure</b></td><td>The software <em>deviating</em> from its expected result — it's an event you observe.</td></tr>
+    <tr><td><b>Bug</b></td><td>The presence of an error <em>at the time of execution</em>.</td></tr>
+  </table>
+  <div class="callout simple"><span class="tag">The chain</span>
+  A person makes an <strong>error</strong> → that creates a <strong>fault</strong> in the code → when run, the fault causes a <strong>failure</strong>.</div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2 class="sec"><span class="num">2</span>Why does software have errors / fail?</h2>
+  <div class="compare">
+    <div class="col a"><h4><span class="dot i"></span>Why errors happen</h4>
+      <ul>
+        <li>Humans make mistakes on complex tasks — unavoidable.</li>
+        <li>Experienced programmers average <strong>1 error per 10 lines</strong>.</li>
+        <li>~50% are caught during compilation, more during testing.</li>
+        <li>~<strong>15%</strong> still remain when delivered to the customer.</li>
+      </ul>
+    </div>
+    <div class="col b"><h4><span class="dot t"></span>Why software fails</h4>
+      <ul>
+        <li>Wrong requirement (not what the customer wanted)</li>
+        <li>Missing requirement</li>
+        <li>Requirement impossible to implement</li>
+        <li>Faulty design</li>
+        <li>Faulty code</li>
+        <li>Improperly implemented design</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2 class="sec"><span class="num">3</span>What is Quality?</h2>
+  <p><span class="term">Software quality</span> is conformance to:</p>
+  <ul>
+    <li>Explicitly stated <strong>functional and performance</strong> requirements</li>
+    <li>Explicitly documented <strong>development standards</strong></li>
+    <li><strong>Implicit characteristics</strong> expected of all professionally developed software</li>
+  </ul>
+  <div class="callout simple"><span class="tag">Traditional definition</span>
+  Quality = <strong>"fitness for purpose."</strong> A quality product does exactly what the user wants it to do.</div>
+  <p>Quality is any measurable characteristic such as correctness, maintainability, portability, testability, usability, reliability, efficiency, integrity, reusability and interoperability.</p>
+
+  <div class="callout example"><span class="tag">A product can be "correct" but still low quality</span>
+  A program that does every function in the spec but has an <strong>unusable interface</strong> is not a quality product. Likewise, one that does everything users want but has <strong>unmaintainable code</strong> isn't either.</div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2 class="sec"><span class="num">4</span>Quality terminology (quick reference)</h2>
+  <div class="grid">
+    <div class="kt"><b>Quality of Design</b>The characteristics the designer specifies for an item.</div>
+    <div class="kt"><b>Quality of Conformance</b>How closely the design specs are followed during build.</div>
+    <div class="kt"><b>Quality Control (QC)</b>The inspections, reviews and tests across the cycle.</div>
+    <div class="kt"><b>Quality Policy</b>Management's basic aims & objectives for quality.</div>
+    <div class="kt"><b>Quality Assurance (QA)</b>The auditing and reporting functions of management.</div>
+    <div class="kt"><b>Cost of Quality</b>All costs spent pursuing quality (appraisal + failure costs).</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2 class="sec"><span class="num">5</span>Quality Attributes</h2>
+  <p>The qualities we judge software by:</p>
+  <div class="grid">
+    <div class="kt"><b>Correctness</b>Behaves exactly per spec. Absolute — you can't be "almost correct."</div>
+    <div class="kt"><b>Reliability</b>Probability it works as expected over time. A relative property.</div>
+    <div class="kt"><b>Robustness</b>Behaves reasonably even in unspecified situations.</div>
+    <div class="kt"><b>Efficiency</b>Smart use of time and memory; affects scalability.</div>
+    <div class="kt"><b>Usability</b>How easy & useful users find it (depends on the audience).</div>
+    <div class="kt"><b>Maintainability</b>How easy to change after release (repair, evolve, port).</div>
+    <div class="kt"><b>Verifiability</b>How easily you can check the desired attributes are present.</div>
+    <div class="kt"><b>Portability</b>How easily it moves to a different environment.</div>
+  </div>
+  <div class="callout tip"><span class="tag">Correct vs Reliable vs Robust</span>
+  <strong>Correct</strong> = matches spec (yes/no). <strong>Reliable</strong> = works most of the time (probability). <strong>Robust</strong> = doesn't break on the unexpected.</div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2 class="sec"><span class="num">6</span>QA vs Testing <span style="font-size:14px;color:var(--muted);font-weight:400;">(top exam question)</span></h2>
+  <p><span class="term">Quality Assurance</span> is a <strong>process-oriented</strong> approach that prevents defects by improving the development process. The idea: good processes, followed rigorously, lead to good products.</p>
+  <div class="compare">
+    <div class="col a"><h4><span class="dot i"></span>Quality Assurance (QA)</h4>
+      <ul>
+        <li><strong>Process</strong>-oriented</li>
+        <li><strong>Prevents</strong> defects</li>
+        <li>Done <strong>throughout</strong> development</li>
+        <li>Checks the <em>process</em> is correct</li>
+        <li><strong>Proactive</strong></li>
+      </ul>
+    </div>
+    <div class="col b"><h4><span class="dot t"></span>Software Testing</h4>
+      <ul>
+        <li><strong>Product</strong>-oriented</li>
+        <li><strong>Finds</strong> defects</li>
+        <li>Done <strong>after</strong> development stages</li>
+        <li>Checks the <em>software</em> works</li>
+        <li><strong>Reactive</strong></li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout simple"><span class="tag">Memorable analogy</span>
+  <strong>QA = making the traffic rules.</strong> &nbsp; <strong>Testing = checking whether drivers follow the rules.</strong></div>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2 class="sec"><span class="num">7</span>What is Software Testing?</h2>
+  <p><span class="term">Software testing</span> is the process of evaluating and verifying that a software application works as expected and meets requirements.</p>
+  <h3>Objectives</h3>
+  <p>Find defects & bugs · verify functionality · ensure reliability · improve quality · validate user requirements.</p>
+  <div class="callout example"><span class="tag">Example — online shopping site</span>
+  Testing checks: Can users register? Can they add to cart? Does payment work? Does it work on different devices?</div>
+  <div class="callout tip"><span class="tag">When is a test "successful"?</span>
+  A test is successful <strong>only when it discovers a fault.</strong> (A test that finds nothing didn't really prove much.)<br>
+  <strong>Fault identification</strong> = finding what fault caused the failure. <strong>Fault correction</strong> = fixing it.</div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2 class="sec"><span class="num">8</span>Testing vs Debugging</h2>
+  <div class="compare">
+    <div class="col a"><h4><span class="dot i"></span>Testing</h4>
+      <p>Identifying defects/failures. Done by testers, QA engineers, developers. <strong>Goal: find problems.</strong></p>
+    </div>
+    <div class="col b"><h4><span class="dot t"></span>Debugging</h4>
+      <p>Locating and fixing the found defects. Mainly done by developers. <strong>Goal: fix problems.</strong></p>
+    </div>
+  </div>
+  <div class="callout example"><span class="tag">Calculator example</span>
+  Expected: <code>5 + 3 = 8</code>, but actual: <code>5 + 3 = 9</code>.<br>
+  <strong>Testing</strong> → the tester spots the wrong result. <strong>Debugging</strong> → the developer finds the logic error and corrects it.</div>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2 class="sec"><span class="num">9</span>Why testing is important</h2>
+  <div class="grid">
+    <div class="kt"><b>Detects bugs early</b>Early fixes are far cheaper.</div>
+    <div class="kt"><b>Improves quality</b>Ensures correct behaviour.</div>
+    <div class="kt"><b>Enhances security</b>Finds vulnerabilities.</div>
+    <div class="kt"><b>Saves cost</b>Late fixes are expensive.</div>
+    <div class="kt"><b>Customer satisfaction</b>Reliable software = happier users.</div>
+    <div class="kt"><b>Improves performance</b>Finds slow/inefficient parts.</div>
+  </div>
+  <div class="callout warn"><span class="tag">Real disasters caused by software</span>
+  The <strong>Ariane 5</strong> rocket crashed ~40 seconds after launch (≈ half a billion dollars lost) due to an uncaught number-conversion error in re-used, untested code. AT&T's long-distance network once went down for 9 hours from an untested code patch. Quality matters.</div>
+</section>
+
+<!-- 10 -->
+<section>
+  <h2 class="sec"><span class="num">10</span>Black box vs White box testing</h2>
+  <div class="compare">
+    <div class="col a"><h4><span class="dot i"></span>White box</h4>
+      <p>Also: clear / glass / structural testing. The tester <strong>knows the internal code</strong>.</p>
+      <ul><li>Knows: source code, algorithms, program flow</li><li>Question: <em>"Is the code working correctly inside?"</em></li><li>Used in unit & integration testing</li></ul>
+    </div>
+    <div class="col b"><h4><span class="dot t"></span>Black box</h4>
+      <p>Focus only on <strong>inputs and outputs</strong> — no view of the internal code.</p>
+      <ul><li>Knows: inputs, outputs, requirements</li><li>Does NOT know: internal code, algorithms</li><li>Question: <em>"Does the system work correctly?"</em></li></ul>
+    </div>
+  </div>
+  <div class="callout example"><span class="tag">White box example</span>
+  For <code>if (age &gt;= 18) … else …</code>, the tester checks <code>age = 18</code>, <code>age &gt; 18</code> and <code>age &lt; 18</code> so <strong>every code path</strong> runs.</div>
+  <div class="callout example"><span class="tag">Black box example</span>
+  Login page: enter <code>admin / admin123</code> → expect "Login Successful". The tester only checks the behaviour, not how the login code is written.</div>
+</section>
+
+<!-- 11 -->
+<section>
+  <h2 class="sec"><span class="num">11</span>Levels of testing</h2>
+  <ol class="steps">
+    <li><strong>Unit testing</strong> — test each module on its own (code walkthroughs & inspections).</li>
+    <li><strong>Integration testing</strong> — once units pass, test how they work together.</li>
+    <li><strong>System testing</strong> — verify the whole system's function & performance.</li>
+    <li><strong>Acceptance testing</strong> — the customer decides whether to accept or reject the delivery.</li>
+  </ol>
+</section>
+
+<!-- 12 -->
+<section>
+  <h2 class="sec"><span class="num">12</span>Types of System Testing</h2>
+  <p>System testing checks the behaviour of the whole product, usually as the final check before delivery, done by specialist/independent testers. The main types:</p>
+  <div class="grid">
+    <div class="kt"><b>GUI / Function testing</b>Cover all functionality through the user interface.</div>
+    <div class="kt"><b>Performance testing</b>How fast the system performs under a given workload.</div>
+    <div class="kt"><b>Load testing</b>Behaviour under expected load — normal and peak.</div>
+    <div class="kt"><b>Stress testing</b>Push beyond normal capacity to the breaking point.</div>
+    <div class="kt"><b>Volume testing</b>Test with a large amount of data (e.g. a big database).</div>
+    <div class="kt"><b>Usability testing</b>How easy & user-friendly the interface is.</div>
+    <div class="kt"><b>Security testing</b>Is it safe from attacks / unauthorised access?</div>
+    <div class="kt"><b>Scalability testing</b>Does it keep working as size/volume grows?</div>
+    <div class="kt"><b>Compatibility testing</b>Works across browsers, OSes, hardware.</div>
+    <div class="kt"><b>Smoke testing</b>Quick check that critical functions work before deeper tests.</div>
+    <div class="kt"><b>Regression testing</b>Make sure new changes didn't break old features.</div>
+    <div class="kt"><b>Acceptance testing</b>User/customer confirms it meets their needs.</div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section>
+  <h2 class="sec"><span class="num">13</span>Test Plan vs Test Case</h2>
+  <div class="compare">
+    <div class="col a"><h4><span class="dot i"></span>Test Plan</h4>
+      <p>The systematic, big-picture approach to testing the whole system. It explains:</p>
+      <ul><li><strong>Who</strong> does the testing</li><li><strong>Why</strong> tests are performed</li><li><strong>How</strong> tests are conducted</li><li><strong>When</strong> they're scheduled</li><li>The objectives & when testing is "complete"</li></ul>
+    </div>
+    <div class="col b"><h4><span class="dot t"></span>Test Case</h4>
+      <p>A specific procedure to test one particular requirement (often one use case). It includes:</p>
+      <ul><li>The requirement being tested</li><li>Success / failure criteria</li><li>The exact steps to execute</li><li>Test input data</li><li>Expected vs actual result</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section>
+  <h2 class="sec"><span class="num">14</span>Test case example</h2>
+  <p>A simple black-box test table looks like this:</p>
+  <table class="tbl">
+    <tr><th>TC ID</th><th>Title</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr>
+    <tr><td>TC1</td><td>Add two numbers</td><td>x=10, y=11</td><td>21</td><td>21</td><td class="pass">Pass</td></tr>
+    <tr><td>TC2</td><td>Subtract two numbers</td><td>a=10, b=7</td><td>3</td><td>17</td><td class="fail">Fail</td></tr>
+  </table>
+  <p>When <strong>Expected = Actual</strong>, the test passes. When they differ (like TC2), it fails — a defect to debug.</p>
+</section>
+
+<!-- 15 -->
+<section>
+  <h2 class="sec"><span class="num">15</span>Positive vs Negative test cases</h2>
+  <div class="compare">
+    <div class="col a"><h4><span class="dot i"></span>Positive test case</h4>
+      <p>Checks the system works with <strong>valid input</strong> and the expected flow. Purpose: confirm the intended functionality succeeds.</p>
+      <p class="callout example" style="margin:8px 0"><span class="tag">Example</span>Login with correct username & password → user logs in successfully.</p>
+    </div>
+    <div class="col b"><h4><span class="dot t"></span>Negative test case</h4>
+      <p>Checks how the system behaves with <strong>invalid input</strong> or unexpected actions. Purpose: make sure it handles errors gracefully and doesn't crash.</p>
+      <p class="callout example" style="margin:8px 0"><span class="tag">Example</span>Login with a wrong password → friendly error message, no crash.</p>
+    </div>
+  </div>
+  <div class="callout tip"><span class="tag">Note on "Status"</span>
+  A negative test still gets <strong>Pass</strong> if the system <em>correctly</em> rejects the bad input. "Pass" means "behaved as expected," not "the user succeeded."</div>
+</section>
+
+<!-- 16 -->
+<section>
+  <h2 class="sec"><span class="num">16</span>Use-case based test case fields</h2>
+  <p>A full use-case test case usually records all of these fields:</p>
+  <div class="card">
+  <p>Identifier · Related requirement(s) · Short description · Pre-condition(s) · Input data · Detailed steps · Expected result(s) · Post-condition(s) · Actual result(s) · Test Case Result (Pass/Fail).</p>
+  </div>
+</section>
+
+<div class="pager">
+  <a href="week13-component-deployment.html"><small>Prev · Week 13</small><b>← Component & Deployment</b></a>
+  <a class="next" href="week15-process-improvement.html"><small>Next · Week 15</small><b>Process Improvement →</b></a>
+</div>
+
+</div>
+
+<footer class="foot"><div class="wrap">Software Engineering study notes · Week 14</div></footer>
+</body>
+</html>

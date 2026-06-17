@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 10 — UML Class Diagrams</title>
+<style>
+/* ===== Shared study-guide styles ===== */
+:root{
+  --bg:#f5f6fa;
+  --paper:#ffffff;
+  --ink:#1d2230;
+  --muted:#5b6172;
+  --line:#e6e8ef;
+  --indigo:#4338ca;
+  --indigo-soft:#eef0ff;
+  --amber:#e08a00;
+  --amber-soft:#fff6e6;
+  --green:#0f8a55;
+  --green-soft:#e7f6ee;
+  --red:#c43d3d;
+  --red-soft:#fdecec;
+  --teal:#0d7d8c;
+  --teal-soft:#e4f4f6;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(20,25,45,.06),0 8px 24px rgba(20,25,45,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.65;
+  font-size:17px;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;}
+
+/* top bar */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(245,246,250,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:56px;}
+.topbar a.home{color:var(--indigo);text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;}
+.topbar a.home:hover{text-decoration:underline;}
+.topbar .crumb{color:var(--muted);font-size:14px;}
+
+/* hero */
+.hero{padding:48px 0 28px;}
+.eyebrow{
+  display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--indigo);
+  background:var(--indigo-soft);padding:6px 12px;border-radius:999px;margin-bottom:16px;
+}
+.hero h1{
+  font-family:Georgia,"Iowan Old Style",serif;
+  font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 10px;font-weight:700;letter-spacing:-.01em;
+}
+.hero p.lead{font-size:18px;color:var(--muted);margin:0;max-width:60ch;}
+
+/* sections */
+section{margin:34px 0;}
+h2.sec{
+  font-family:Georgia,"Iowan Old Style",serif;
+  font-size:26px;margin:0 0 6px;display:flex;align-items:center;gap:12px;
+}
+h2.sec .num{
+  flex:none;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;
+  font-family:-apple-system,sans-serif;font-size:15px;font-weight:700;
+  display:grid;place-items:center;
+}
+h3{font-size:19px;margin:24px 0 8px;}
+p{margin:10px 0;}
+ul,ol{margin:10px 0;padding-left:22px;}
+li{margin:6px 0;}
+.term{color:var(--indigo);font-weight:700;}
+code{background:#f0f1f6;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em;}
+
+/* card */
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;box-shadow:var(--shadow);margin:16px 0;
+}
+
+/* callouts */
+.callout{border-radius:14px;padding:16px 18px;margin:16px 0;border:1px solid;}
+.callout .tag{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px;}
+.simple{background:var(--green-soft);border-color:#bfe6d2;}
+.simple .tag{color:var(--green);}
+.tip{background:var(--amber-soft);border-color:#f3dca6;}
+.tip .tag{color:var(--amber);}
+.example{background:var(--indigo-soft);border-color:#cdd2ff;}
+.example .tag{color:var(--indigo);}
+.warn{background:var(--red-soft);border-color:#f4c6c6;}
+.warn .tag{color:var(--red);}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:15.5px;overflow:hidden;border-radius:12px;border:1px solid var(--line);}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+.tbl th{background:var(--ink);color:#fff;font-weight:600;font-size:14px;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:nth-child(even) td{background:#fafbfd;}
+.tbl td.pass{color:var(--green);font-weight:700;}
+.tbl td.fail{color:var(--red);font-weight:700;}
+
+/* two columns compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+.compare .col{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);}
+.compare .col h4{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px;}
+.compare .col.a h4{color:var(--indigo);}
+.compare .col.b h4{color:var(--teal);}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.dot.i{background:var(--indigo);} .dot.t{background:var(--teal);}
+
+/* key terms grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0;}
+.kt{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
+.kt b{display:block;color:var(--indigo);margin-bottom:4px;}
+
+/* UML class box */
+.umlbox{display:inline-block;border:2px solid var(--ink);border-radius:6px;background:#fff;min-width:180px;font-family:-apple-system,sans-serif;margin:8px;vertical-align:top;}
+.umlbox .name{font-weight:700;text-align:center;padding:8px 14px;border-bottom:2px solid var(--ink);background:var(--indigo-soft);}
+.umlbox .attrs,.umlbox .ops{padding:8px 14px;font-size:14.5px;}
+.umlbox .attrs{border-bottom:2px solid var(--ink);}
+.umlbox .attrs div,.umlbox .ops div{margin:2px 0;}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0;}
+.steps li{position:relative;padding:14px 16px 14px 56px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:10px 0;box-shadow:var(--shadow);}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:8px;background:var(--indigo);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px;}
+
+/* figure caption */
+figure{margin:16px 0;text-align:center;}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px;}
+svg{max-width:100%;height:auto;}
+
+/* footer nav */
+.pager{display:flex;justify-content:space-between;gap:12px;margin:40px 0 60px;}
+.pager a{flex:1;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);transition:.15s;}
+.pager a:hover{border-color:var(--indigo);transform:translateY(-2px);}
+.pager a small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;}
+.pager a b{font-size:16px;}
+.pager a.next{text-align:right;}
+.pager a.disabled{opacity:.4;pointer-events:none;}
+
+footer.foot{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px;text-align:center;}
+
+@media(max-width:640px){
+  body{font-size:16px;}
+  .compare{grid-template-columns:1fr;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <a class="home" href="index.html">← All weeks</a>
+  <span class="crumb">Week 10 · Class Diagrams</span>
+</div></div>
+
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">Week 10 · Software Design</span>
+  <h1>UML Class Diagrams</h1>
+  <p class="lead">The blueprint of your software. It shows what classes exist, what they hold, what they do, and how they connect to each other.</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2 class="sec"><span class="num">1</span>What is UML?</h2>
+  <p><span class="term">UML (Unified Modeling Language)</span> is a standard <em>picture language</em> for designing object-oriented software. Instead of writing code, you draw diagrams to plan and document how the system works.</p>
+  <div class="callout simple"><span class="tag">In simple words</span>
+  UML is <strong>not a programming language</strong> like Java or C++. It's a set of standard drawings — like an architect's blueprint, but for software. You draw it first, then code it.</div>
+
+  <h3>The main UML diagrams</h3>
+  <div class="grid">
+    <div class="kt"><b>Class diagram</b>Describes classes and how they relate. <em>(This week's topic.)</em></div>
+    <div class="kt"><b>Interaction / Sequence</b>Shows how objects talk to each other over time.</div>
+    <div class="kt"><b>Activity diagram</b>Shows how the system behaves internally (the flow).</div>
+    <div class="kt"><b>Component & Deployment</b>Shows how parts are arranged logically and physically.</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2 class="sec"><span class="num">2</span>What is a Class?</h2>
+  <p>A <span class="term">class</span> is a blueprint for objects. It bundles two things together:</p>
+  <ul>
+    <li><strong>Data</strong> — what it knows (also called attributes)</li>
+    <li><strong>Behavior</strong> — what it can do (also called operations/methods)</li>
+  </ul>
+  <div class="callout example"><span class="tag">Example — Student class</span>
+  <strong>Data:</strong> roll no, name, mobile no, GPA<br>
+  <strong>Behavior:</strong> add course, drop course, withdraw course</div>
+  <p>Every object with the same data and behavior belongs to the same class. <strong>Tip:</strong> classes are usually the <em>nouns</em> in a requirements document (Student, Bank, Account…).</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2 class="sec"><span class="num">3</span>The 3 parts of a class box</h2>
+  <p>In a class diagram, every class is drawn as a box split into three compartments — top to bottom:</p>
+
+  <figure>
+    <div class="umlbox">
+      <div class="name">Student</div>
+      <div class="attrs">
+        <div>− rollNo : int</div>
+        <div>− name : String</div>
+        <div>− gpa : float</div>
+      </div>
+      <div class="ops">
+        <div>+ addCourse()</div>
+        <div>+ dropCourse()</div>
+        <div>+ withdrawCourse()</div>
+      </div>
+    </div>
+    <figcaption>Top = <b>Name</b> · Middle = <b>Attributes (data)</b> · Bottom = <b>Operations (behavior)</b></figcaption>
+  </figure>
+
+  <div class="grid">
+    <div class="kt"><b>Name</b>What the class is called. Always starts with a capital letter.</div>
+    <div class="kt"><b>Attributes</b>Named properties that describe the object. Sit in the middle box.</div>
+    <div class="kt"><b>Operations</b>The functions/methods — what the class can do. Sit in the bottom box.</div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2 class="sec"><span class="num">4</span>What is a Class Diagram?</h2>
+  <p>A <span class="term">class diagram</span> shows the system by visualising all its classes and the <strong>static relationships</strong> between them. It illustrates:</p>
+  <ul>
+    <li>The <strong>attributes and operations</strong> of each class</li>
+    <li>The <strong>relationships</strong> between classes</li>
+  </ul>
+  <div class="callout tip"><span class="tag">Why "static"?</span>
+  It shows the structure that's always true — not what happens step-by-step at runtime. (That's what sequence/activity diagrams are for.)</div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2 class="sec"><span class="num">5</span>The 4 Relationships <span style="font-size:14px;color:var(--muted);font-weight:400;">(the most important part)</span></h2>
+  <p>Classes are connected to each other in four main ways. Each one has its own line/symbol:</p>
+
+  <figure>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,sans-serif" font-size="14">
+      <!-- Association -->
+      <text x="20" y="30" font-weight="700">Association</text>
+      <line x1="170" y1="25" x2="320" y2="25" stroke="#1d2230" stroke-width="2"/>
+      <text x="335" y="30" fill="#5b6172">simple line — "is related to"</text>
+
+      <!-- Generalization -->
+      <text x="20" y="95" font-weight="700">Generalization</text>
+      <line x1="170" y1="90" x2="300" y2="90" stroke="#1d2230" stroke-width="2"/>
+      <polygon points="300,80 300,100 320,90" fill="#fff" stroke="#1d2230" stroke-width="2"/>
+      <text x="335" y="95" fill="#5b6172">hollow triangle — "is a" (inherits)</text>
+
+      <!-- Aggregation -->
+      <text x="20" y="160" font-weight="700">Aggregation</text>
+      <line x1="170" y1="155" x2="300" y2="155" stroke="#1d2230" stroke-width="2"/>
+      <polygon points="300,155 315,147 330,155 315,163" fill="#fff" stroke="#1d2230" stroke-width="2"/>
+      <text x="345" y="160" fill="#5b6172">hollow diamond — "has a" (weak)</text>
+
+      <!-- Composition -->
+      <text x="20" y="225" font-weight="700">Composition</text>
+      <line x1="170" y1="220" x2="300" y2="220" stroke="#1d2230" stroke-width="2"/>
+      <polygon points="300,220 315,212 330,220 315,228" fill="#1d2230" stroke="#1d2230" stroke-width="2"/>
+      <text x="345" y="225" fill="#5b6172">filled diamond — "owns" (strong)</text>
+
+      <text x="20" y="285" fill="#4338ca" font-size="13">Diamond is always on the side of the "whole" / container.</text>
+    </svg>
+    <figcaption>The four relationship notations at a glance.</figcaption>
+  </figure>
+
+  <h3>① Association — "is related to"</h3>
+  <p>Drawn when two classes are connected in any way. It shows that two classes know about each other.</p>
+  <div class="callout example"><span class="tag">Example</span> A <strong>Bank</strong> registers an <strong>Account</strong>. The line between Bank and Account is an association.</div>
+
+  <h3>Multiplicity (how many?)</h3>
+  <p>Little numbers/symbols at each end of the line say <em>how many</em> objects take part.</p>
+  <table class="tbl">
+    <tr><th>Symbol</th><th>Meaning</th></tr>
+    <tr><td><code>1</code></td><td>exactly one</td></tr>
+    <tr><td><code>*</code></td><td>many (zero or more)</td></tr>
+    <tr><td><code>0..1</code></td><td>zero or one</td></tr>
+    <tr><td><code>1..*</code></td><td>one or more</td></tr>
+  </table>
+  <div class="callout example"><span class="tag">Example</span> One Bank registers <strong>many</strong> Accounts → a <code>*</code> (star) sits near the Account end. This is a "one-to-many" relationship.</div>
+
+  <h3>Reflexive association</h3>
+  <p>A class can be associated <strong>with itself</strong>. Example: an <strong>Employee</strong> manages other <strong>Employees</strong> — same class, linked to itself.</p>
+
+  <h3>② Generalization — "is a"</h3>
+  <p>The child class <em>is a type of</em> the parent class. The child <strong>inherits</strong> the parent's common features. This is how you show reusable elements.</p>
+  <div class="callout example"><span class="tag">Example</span> <strong>SavingsAccount</strong> <em>is a</em> <strong>Account</strong>. SavingsAccount inherits everything Account has, then adds its own bits.</div>
+
+  <h3>③ Aggregation — "has a" (weak ownership)</h3>
+  <p>A "part-of" relationship — but the part can survive on its own. If A and B are linked and <strong>B can exist without A</strong>, that's aggregation.</p>
+  <div class="callout example"><span class="tag">Example</span> A <strong>Team</strong> has <strong>Players</strong>. If the team disbands, the players still exist. → Aggregation.</div>
+
+  <h3>④ Composition — "owns" (strong ownership)</h3>
+  <p>A stronger version of aggregation. If the whole is destroyed, the parts are destroyed too. If <strong>B cannot exist once A is gone</strong>, that's composition.</p>
+  <div class="callout example"><span class="tag">Example</span> A <strong>Building</strong> is made of <strong>Rooms</strong>. Destroy the building and the rooms are gone too. → Composition.</div>
+
+  <div class="callout tip"><span class="tag">Easy way to remember</span>
+  <strong>Aggregation = weak</strong> (parts survive) → <em>hollow</em> diamond.<br>
+  <strong>Composition = strong</strong> (parts die with the whole) → <em>filled</em> diamond.<br>
+  Hollow = empty = weak. Filled = solid = strong.</div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2 class="sec"><span class="num">6</span>How to draw a class diagram</h2>
+  <ol class="steps">
+    <li><strong>Identify the class names</strong> — look for the nouns in the requirements.</li>
+    <li><strong>Identify attributes & operations</strong> — what each class knows and does.</li>
+    <li><strong>Distinguish relationships</strong> — figure out how the classes connect.</li>
+    <li><strong>Create the structure</strong> — place the class boxes, link them with the right connectors, then fill in attributes and methods.</li>
+  </ol>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2 class="sec"><span class="num">7</span>Points to remember</h2>
+  <div class="card">
+  <ul>
+    <li>The diagram's name should clearly describe the aspect of the system it covers.</li>
+    <li>Identify every element and relationship <em>before</em> drawing.</li>
+    <li>Clearly assign each class its responsibility (attributes + methods).</li>
+    <li>Use notes whenever something needs explaining.</li>
+    <li>The final diagram must be understandable to the developer who will code it.</li>
+    <li>Sketch on paper first and rework it a few times before the final version.</li>
+  </ul>
+  </div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2 class="sec"><span class="num">8</span>Practice scenario — Banking System</h2>
+  <p>A great way to test yourself. Read the scenario and pick out the classes, attributes, operations, and relationships.</p>
+  <div class="card">
+    <p><strong>The story:</strong> A customer visits a bank that runs several ATMs. The bank has a unique code and address, and manages its customers, accounts and debit cards. A new customer stores name, address and date of birth. A customer can open one or more accounts (current/savings), each with an account number and balance. Accounts are accessed via a debit card. At an ATM the system verifies identity with PIN validation, then allows withdraw, transfer, or balance inquiry. Each transaction has an ID, date and type, and changes the balance. PIN changes validate the old PIN before setting a new one.</p>
+  </div>
+  <div class="callout simple"><span class="tag">How to read it</span>
+  <strong>Classes (nouns):</strong> Bank, ATM, Customer, Account, DebitCard, Transaction…<br>
+  <strong>Account multiplicity:</strong> one Customer → many Accounts (<code>1..*</code>).<br>
+  <strong>Generalization:</strong> Withdraw / Transfer / BalanceInquiry are types of Transaction.</div>
+
+  <h3>Bonus: Online Shopping scenarios</h3>
+  <p>The slides also give four mini-stories (new customer order, blocked account, shipment & delivery, multiple products in one order). For each, practise spotting: <strong>WebUser, Customer, Account, ShoppingCart, LineItem, Product, Order, Payment</strong> — and the order status flow <code>New → Shipped → Delivered → Closed</code>.</p>
+</section>
+
+<div class="pager">
+  <a class="disabled" href="#"><small>Start</small><b>Class Diagrams</b></a>
+  <a class="next" href="week12-collaboration-diagrams.html"><small>Next · Week 12</small><b>Collaboration Diagrams →</b></a>
+</div>
+
+</div>
+
+<footer class="foot"><div class="wrap">Software Design study notes · Week 10</div></footer>
+</body>
+</html>
